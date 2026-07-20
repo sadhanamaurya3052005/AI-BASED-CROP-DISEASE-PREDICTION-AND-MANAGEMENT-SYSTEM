@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Financial Records - KrishiAI</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --green:#2ecc71; --dark-green:#1a8a4a; --deep:#0d2b1a; --light-bg:#f0faf4; --gray:#6b7280; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Poppins',sans-serif; background:var(--light-bg); color:#1a1a1a; min-height:100vh; }
+
+    /* NAVBAR */
+    header { background:rgba(255,255,255,0.95); backdrop-filter:blur(16px); padding:16px 60px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 20px rgba(0,0,0,0.06); position:sticky; top:0; z-index:100; }
+    .logo { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:700; color:var(--deep); text-decoration:none; }
+    .logo img { height:36px; border-radius:8px; }
+    .logo span { color:var(--green); }
+    .back-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; background:var(--light-bg); color:var(--dark-green); border-radius:10px; text-decoration:none; font-weight:600; font-size:14px; transition:all 0.25s; }
+    .back-btn:hover { background:rgba(46,204,113,0.15); transform:translateX(-3px); }
+
+    /* PAGE HERO */
+    .page-top { background:linear-gradient(135deg,var(--deep),#1a5c35); padding:50px 60px; }
+    .page-top h1 { font-size:36px; font-weight:800; color:white; margin-bottom:8px; }
+    .page-top p { color:rgba(255,255,255,0.7); font-size:15px; }
+
+    /* MAIN */
+    .main { max-width:1000px; margin:0 auto; padding:50px 24px; }
+
+    /* FORM CARD */
+    .form-card { background:white; border-radius:24px; padding:40px; box-shadow:0 8px 40px rgba(0,0,0,0.07); margin-bottom:40px; border:1px solid rgba(46,204,113,0.1); }
+    .form-card h2 { font-size:20px; font-weight:700; color:var(--deep); margin-bottom:28px; display:flex; align-items:center; gap:10px; }
+    .form-card h2 i { color:var(--green); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .form-group { display:flex; flex-direction:column; gap:8px; }
+    .form-group.full { grid-column:span 2; }
+    .form-group label { font-size:13px; font-weight:600; color:#555; }
+    .form-group input {
+      padding:13px 16px; border:2px solid #e8e8e8; border-radius:12px;
+      font-size:14px; font-family:'Poppins',sans-serif; outline:none; transition:all 0.25s; color:#333;
+    }
+    .form-group input:focus { border-color:var(--green); box-shadow:0 0 0 4px rgba(46,204,113,0.1); }
+    .submit-btn {
+      grid-column:span 2; padding:15px;
+      background:linear-gradient(135deg,var(--green),var(--dark-green));
+      color:white; border:none; border-radius:12px;
+      font-size:15px; font-weight:700; font-family:'Poppins',sans-serif;
+      cursor:pointer; transition:all 0.3s;
+      box-shadow:0 6px 20px rgba(46,204,113,0.3);
+      display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(46,204,113,0.4); }
+
+    /* TABLE CARD */
+    .table-card { background:white; border-radius:24px; padding:40px; box-shadow:0 8px 40px rgba(0,0,0,0.07); border:1px solid rgba(46,204,113,0.1); }
+    .table-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; flex-wrap:wrap; gap:16px; }
+    .table-header h2 { font-size:20px; font-weight:700; color:var(--deep); display:flex; align-items:center; gap:10px; }
+    .table-header h2 i { color:var(--green); }
+    .export-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; background:var(--light-bg); color:var(--dark-green); border:none; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; font-family:'Poppins',sans-serif; transition:all 0.25s; }
+    .export-btn:hover { background:rgba(46,204,113,0.15); }
+    .table-wrap { overflow-x:auto; border-radius:16px; border:1px solid rgba(46,204,113,0.1); }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { background:linear-gradient(135deg,var(--deep),#1a5c35); }
+    thead th { padding:16px 20px; text-align:left; color:white; font-size:13px; font-weight:600; letter-spacing:0.5px; }
+    tbody tr { border-bottom:1px solid #f0f0f0; transition:background 0.2s; }
+    tbody tr:hover { background:var(--light-bg); }
+    tbody tr:last-child { border-bottom:none; }
+    tbody td { padding:16px 20px; font-size:14px; color:#444; }
+    .empty-state { text-align:center; padding:60px 20px; color:var(--gray); }
+    .empty-state i { font-size:48px; color:rgba(46,204,113,0.3); margin-bottom:16px; display:block; }
+    .empty-state p { font-size:15px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="logo" href="/home"><img src="/static/aarablelogo.jpg" alt="KrishiAI"/>Krishi<span>AI</span></a>
+    <a href="/finance" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Finance</a>
+  </header>
+
+  <div class="page-top">
+    <h1><i class="fas fa-file-invoice-dollar" style="margin-right:12px;color:var(--green)"></i>Your Financial Records</h1>
+    <p>Track, manage, and export all your farm transactions in one place.</p>
+  </div>
+
+  <div class="main">
+    <!-- FORM -->
+    <div class="form-card">
+      <h2><i class="fas fa-plus-circle"></i> Add New Transaction</h2>
+      <form id="expenseForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label><i class="fas fa-calendar-alt" style="margin-right:6px;color:var(--green)"></i>Date</label>
+            <input type="date" id="date" required/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-tag" style="margin-right:6px;color:var(--green)"></i>Transaction Type</label>
+            <input type="text" id="transactionType" placeholder="e.g. Purchase, Income" required/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-align-left" style="margin-right:6px;color:var(--green)"></i>Description</label>
+            <input type="text" id="description" placeholder="Description of the transaction" required/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-rupee-sign" style="margin-right:6px;color:var(--green)"></i>Amount (₹)</label>
+            <input type="number" id="amount" placeholder="Transaction amount" required/>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-wallet" style="margin-right:6px;color:var(--green)"></i>Balance (₹)</label>
+            <input type="number" id="balance" placeholder="Remaining balance" required/>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="submit-btn" style="width:100%;grid-column:unset;">
+              <i class="fas fa-plus"></i> Add Transaction
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2><i class="fas fa-list-alt"></i> Transaction Records</h2>
+        <button class="export-btn" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Transaction Type</th>
+              <th>Description</th>
+              <th>Amount (₹)</th>
+              <th>Balance (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <tr id="emptyRow">
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="fas fa-receipt"></i>
+                  <p>No transactions yet. Add your first record above!</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const records = [];
+
+    document.getElementById('expenseForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const row = {
+        date: document.getElementById('date').value,
+        type: document.getElementById('transactionType').value,
+        desc: document.getElementById('description').value,
+        amount: document.getElementById('amount').value,
+        balance: document.getElementById('balance').value
+      };
+      records.push(row);
+      renderTable();
+      this.reset();
+    });
+
+    function renderTable() {
+      const tbody = document.getElementById('recordsBody');
+      tbody.innerHTML = '';
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr id="emptyRow"><td colspan="5"><div class="empty-state"><i class="fas fa-receipt"></i><p>No transactions yet. Add your first record above!</p></div></td></tr>';
+        return;
+      }
+      records.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.date}</td><td><span style="background:rgba(46,204,113,0.1);color:#1a8a4a;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;">${r.type}</span></td><td>${r.desc}</td><td style="font-weight:600;color:#1a8a4a;">₹${Number(r.amount).toLocaleString()}</td><td style="font-weight:600;">₹${Number(r.balance).toLocaleString()}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      if (records.length === 0) return alert('No records to export!');
+      const csv = ['Date,Type,Description,Amount,Balance', ...records.map(r => `${r.date},${r.type},${r.desc},${r.amount},${r.balance}`)].join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'farm_records.csv';
+      a.click();
+    }
+  </script>
+</body>
+</html>

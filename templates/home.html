@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>KrishiAI - AI Powered Farming</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #2ecc71;
+      --dark-green: #1a8a4a;
+      --deep: #0d2b1a;
+      --light-bg: #f0faf4;
+      --white: #ffffff;
+      --gray: #6b7280;
+      --shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; background: var(--light-bg); color: #1a1a1a; overflow-x: hidden; }
+
+    /* ── NAVBAR ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 16px 60px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(46,204,113,0.15);
+      transition: all 0.3s ease;
+    }
+    header.scrolled { padding: 10px 60px; box-shadow: 0 4px 30px rgba(0,0,0,0.08); }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--deep); text-decoration: none; }
+    .logo img { height: 38px; border-radius: 8px; }
+    .logo span { color: var(--green); }
+    nav { display: flex; align-items: center; gap: 8px; }
+    nav a {
+      padding: 8px 16px; text-decoration: none; color: #444; font-weight: 500; font-size: 15px;
+      border-radius: 8px; transition: all 0.25s ease; position: relative;
+    }
+    nav a:hover { color: var(--dark-green); background: rgba(46,204,113,0.1); }
+    .dropdown { position: relative; }
+    .dropdown-content {
+      display: none; position: absolute; top: calc(100% + 8px); left: 0;
+      background: white; min-width: 180px;
+      border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      border: 1px solid rgba(46,204,113,0.15); overflow: hidden;
+      animation: fadeDown 0.2s ease;
+    }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    .dropdown-content a { display: block; padding: 12px 18px; color: #333; font-size: 14px; transition: all 0.2s; border-radius: 0; }
+    .dropdown-content a:hover { background: var(--light-bg); color: var(--dark-green); padding-left: 24px; }
+    .dropdown:hover .dropdown-content { display: block; }
+    .login-btn {
+      background: linear-gradient(135deg, var(--green), var(--dark-green));
+      color: white !important; padding: 10px 24px !important;
+      border-radius: 25px !important; font-weight: 600 !important;
+      box-shadow: 0 4px 15px rgba(46,204,113,0.35);
+      transition: all 0.3s ease !important;
+    }
+    .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(46,204,113,0.45) !important; background: rgba(0,0,0,0) !important; background: linear-gradient(135deg, #27ae60, #1a8a4a) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-bg-img {
+      position: absolute; inset: 0; z-index: 0;
+      background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?q=95&w=1920&auto=format&fit=crop') center center / cover no-repeat;
+    }
+    .hero-bg-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(5, 30, 15, 0.55) 0%,
+        rgba(10, 50, 25, 0.45) 50%,
+        rgba(5, 20, 10, 0.65) 100%
+      );
+    }
+    .hero-content { position: relative; z-index: 2; text-align: center; padding: 140px 20px 80px; max-width: 900px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #c8ffd8; padding: 9px 22px; border-radius: 50px;
+      font-size: 13px; font-weight: 600; margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease forwards;
+      letter-spacing: 0.3px;
+    }
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 76px); font-weight: 800; color: white;
+      line-height: 1.08; margin-bottom: 24px;
+      animation: fadeInUp 0.6s ease 0.2s both;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+    .hero h1 span {
+      color: #4ade80;
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 18px; color: rgba(255,255,255,0.88); max-width: 620px;
+      margin: 0 auto 44px; line-height: 1.85;
+      animation: fadeInUp 0.6s ease 0.4s both;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fadeInUp 0.6s ease 0.6s both; }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      padding: 16px 36px; border-radius: 50px; font-weight: 700; font-size: 16px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 30px rgba(34,197,94,0.45); transition: all 0.3s ease;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(34,197,94,0.55); }
+    .btn-outline {
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); color: white;
+      padding: 16px 36px; border-radius: 50px; font-weight: 600; font-size: 16px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+      border: 2px solid rgba(255,255,255,0.45); transition: all 0.3s ease;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.22); border-color: white; transform: translateY(-3px); }
+    .hero-scroll { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.55); font-size: 22px; animation: bounce 2s infinite; z-index: 2; }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(10px);} }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: white; padding: 0 60px;
+      display: flex; justify-content: center; flex-wrap: wrap;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08); position: relative; z-index: 2;
+    }
+    .stat-item {
+      text-align: center; padding: 38px 50px;
+      flex: 1; min-width: 160px;
+      border-right: 1px solid rgba(34,197,94,0.12);
+      position: relative; transition: background 0.3s;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item:hover { background: #f8fffe; }
+    .stat-item .num {
+      font-size: 44px; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-item .lbl { font-size: 13px; color: var(--gray); font-weight: 500; margin-top: 8px; }
+    .stat-item::after {
+      content: ''; position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%); width: 0; height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      transition: width 0.4s ease;
+    }
+    .stat-item:hover::after { width: 60%; }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 100px 60px; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(22,163,74,0.06));
+      color: #16a34a; padding: 7px 18px; border-radius: 50px;
+      font-size: 12px; font-weight: 700; margin-bottom: 18px;
+      border: 1px solid rgba(34,197,94,0.2); letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .section-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: var(--deep); margin-bottom: 16px; line-height: 1.15; }
+    .section-sub { font-size: 16px; color: var(--gray); max-width: 560px; line-height: 1.85; }
+
+    /* ── FEATURES ── */
+    .features-section {
+      background: linear-gradient(180deg, #f8fffe 0%, #edfaf3 100%);
+      position: relative; overflow: hidden;
+    }
+    .features-section::before {
+      content: ''; position: absolute; top: -150px; right: -150px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .features-section .inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .features-section .head { text-align: center; margin-bottom: 64px; }
+    .features-section .head .section-sub { margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .feature-card {
+      background: white; border-radius: 24px; padding: 38px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+      transition: all 0.4s cubic-bezier(0.34,1.2,0.64,1);
+      border: 1px solid rgba(34,197,94,0.1);
+      position: relative; overflow: hidden; cursor: default;
+    }
+    .feature-card:hover { transform: translateY(-10px) scale(1.01); box-shadow: 0 24px 60px rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.3); }
+    .feature-icon-wrap {
+      width: 68px; height: 68px; border-radius: 20px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; transition: all 0.4s ease;
+    }
+    .fi-1 { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #16a34a; }
+    .fi-2 { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+    .fi-3 { background: linear-gradient(135deg, #fef9c3, #fde68a); color: #ca8a04; }
+    .fi-4 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #db2777; }
+    .fi-5 { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #ea580c; }
+    .fi-6 { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+    .feature-card:hover .feature-icon-wrap { transform: scale(1.12) rotate(-6deg); }
+    .feature-card h3 { font-size: 18px; font-weight: 700; color: var(--deep); margin-bottom: 10px; }
+    .feature-card p { font-size: 14px; color: var(--gray); line-height: 1.75; }
+    .feature-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 18px;
+      font-size: 13px; font-weight: 700; color: #16a34a; text-decoration: none;
+      transition: gap 0.2s;
+    }
+    .feature-link:hover { gap: 10px; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background: var(--deep); position: relative; overflow: hidden; }
+    .how-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 0% 50%, rgba(34,197,94,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 100% 20%, rgba(34,197,94,0.08) 0%, transparent 45%);
+      pointer-events: none;
+    }
+    .how-section .inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .how-header { text-align: center; margin-bottom: 64px; }
+    .how-header .section-tag { background: rgba(34,197,94,0.15); color: #4ade80; border-color: rgba(34,197,94,0.25); }
+    .how-header .section-title { color: white; }
+    .how-header .section-sub { color: rgba(255,255,255,0.55); margin: 0 auto; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .step-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 24px; padding: 36px 28px; text-align: center;
+      transition: all 0.4s ease;
+      opacity: 0; transform: translateY(30px);
+    }
+    .step-card.step-visible { opacity: 1; transform: translateY(0); }
+    .step-card:hover {
+      background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.35);
+      transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white; font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 24px rgba(34,197,94,0.4);
+    }
+    .step-card-icon { font-size: 34px; margin-bottom: 16px; }
+    .step-card h4 { font-size: 17px; font-weight: 700; color: white; margin-bottom: 10px; }
+    .step-card p { font-size: 13.5px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+    /* ── TESTIMONIAL ── */
+    .testimonial-section {
+      background: linear-gradient(180deg, #edfaf3 0%, #f8fffe 100%);
+      position: relative; overflow: hidden;
+    }
+    .testimonial-section::before {
+      content: '"'; position: absolute; top: -40px; left: 30px;
+      font-size: 300px; font-weight: 900; color: rgba(34,197,94,0.06);
+      font-family: Georgia, serif; line-height: 1; pointer-events: none;
+    }
+    .testimonial-section .inner { max-width: 860px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+    .quote-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: white; margin: 0 auto 32px;
+      box-shadow: 0 12px 32px rgba(34,197,94,0.35);
+    }
+    .testimonial-text {
+      font-size: 19px; line-height: 1.95; color: #374151;
+      font-style: italic; margin-bottom: 36px;
+    }
+    .testimonial-author { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .author-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 18px; font-weight: 800;
+    }
+    .author-info .name { font-size: 15px; font-weight: 700; color: var(--deep); }
+    .author-info .role { font-size: 13px; color: var(--gray); }
+    .stars { color: #f59e0b; font-size: 15px; margin-bottom: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep); color: rgba(255,255,255,0.7);
+      padding: 50px 60px 30px;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; padding-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .footer-logo { font-size: 22px; font-weight: 700; color: white; }
+    .footer-logo span { color: var(--green); }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+    .footer-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--green); }
+    .footer-social { display: flex; gap: 14px; }
+    .footer-social a {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .footer-social a:hover { background: var(--green); color: white; transform: translateY(-3px); }
+    .footer-bottom { text-align: center; padding-top: 24px; font-size: 13px; color: rgba(255,255,255,0.4); }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <header id="navbar">
+    <a class="logo" href="/home">
+      <img src="/static/aarablelogo.jpg" alt="KrishiAI"/>
+      Krishi<span>AI</span>
+    </a>
+    <nav>
+      <a href="/home">Home</a>
+      <a href="/finance">Finance</a>
+      <a href="/media">Media</a>
+      <div class="dropdown">
+        <a href="#">Services ▾</a>
+        <div class="dropdown-content">
+          <a href="/weather"><i class="fas fa-cloud-sun" style="margin-right:8px;color:#2ecc71"></i>Weather</a>
+          <a href="#"><i class="fas fa-store" style="margin-right:8px;color:#2ecc71"></i>Near Shop</a>
+          <a href="/aimodal"><i class="fas fa-camera" style="margin-right:8px;color:#2ecc71"></i>Scan Image</a>
+        </div>
+      </div>
+      <a href="/login" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-img"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-leaf"></i> AI-Powered Agriculture Platform</div>
+      <h1>Revolutionize Your<br/><span>Farming with AI</span></h1>
+      <p>Detect crop diseases instantly, get real-time weather insights, and manage your farm finances — all in one intelligent platform built for modern farmers.</p>
+      <div class="hero-btns">
+        <a href="/aimodal" class="btn-primary"><i class="fas fa-camera"></i> Scan Your Crop</a>
+        <a href="/learnpopup" class="btn-outline"><i class="fas fa-play-circle"></i> Learn More</a>
+      </div>
+    </div>
+    <div class="hero-scroll"><i class="fas fa-chevron-down"></i></div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar reveal">
+    <div class="stat-item"><div class="num">95%</div><div class="lbl">Disease Detection Accuracy</div></div>
+    <div class="stat-item"><div class="num">10K+</div><div class="lbl">Farmers Using KrishiAI</div></div>
+    <div class="stat-item"><div class="num">25%</div><div class="lbl">Reduction in Crop Loss</div></div>
+    <div class="stat-item"><div class="num">50+</div><div class="lbl">Crop Diseases Detected</div></div>
+    <div class="stat-item"><div class="num">4.9★</div><div class="lbl">Average Farmer Rating</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="inner">
+      <div class="head reveal">
+        <div class="section-tag">✦ Key Features</div>
+        <h2 class="section-title">Everything Your Farm Needs</h2>
+        <p class="section-sub">From AI disease detection to financial planning — every aspect of modern farming covered.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-1"><i class="fas fa-brain"></i></div>
+          <h3>AI Disease Detection</h3>
+          <p>Upload a crop photo and our AI instantly identifies diseases with 95% accuracy and suggests treatments.</p>
+          <a href="/aimodal" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-2"><i class="fas fa-cloud-sun"></i></div>
+          <h3>Real-Time Weather</h3>
+          <p>Live weather data and smart farming advisories tailored to your location for better field planning.</p>
+          <a href="/weather" class="feature-link">Check Weather <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-3"><i class="fas fa-chart-line"></i></div>
+          <h3>Finance Management</h3>
+          <p>Track income, expenses, and generate financial reports to keep your farm economy healthy.</p>
+          <a href="/finance" class="feature-link">Manage Finance <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-4"><i class="fas fa-satellite"></i></div>
+          <h3>Remote Sensing</h3>
+          <p>Leverage satellite imagery and IoT sensor data for comprehensive field health monitoring at scale.</p>
+          <a href="#" class="feature-link">Learn More <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-5"><i class="fas fa-bell"></i></div>
+          <h3>Smart Alerts</h3>
+          <p>Instant notifications about disease outbreaks, weather changes, and critical farm events.</p>
+          <a href="#" class="feature-link">Learn More <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap fi-6"><i class="fas fa-database"></i></div>
+          <h3>Crop Analytics</h3>
+          <p>Visualize trends, monitor field health history, and make data-driven decisions for better yields.</p>
+          <a href="#" class="feature-link">Learn More <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="inner">
+      <div class="how-header reveal">
+        <div class="section-tag">✦ How It Works</div>
+        <h2 class="section-title">Start in 4 Simple Steps</h2>
+        <p class="section-sub">Getting started with KrishiAI is quick and easy. No technical knowledge required.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-card-icon">👤</div>
+          <h4>Create Account</h4>
+          <p>Sign up free in under 2 minutes. Set up your farm profile instantly.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-card-icon">📸</div>
+          <h4>Upload Crop Photo</h4>
+          <p>Take a clear photo of the affected leaf and upload from any device.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-card-icon">🤖</div>
+          <h4>AI Analyzes</h4>
+          <p>Our model scans for 50+ diseases and delivers results in seconds.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-card-icon">💊</div>
+          <h4>Get Treatment</h4>
+          <p>Receive a full report with treatment plan and prevention tips.</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:48px;">
+        <a href="/register" class="btn-primary" style="display:inline-flex;"><i class="fas fa-user-plus"></i> Get Started Free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section class="testimonial-section">
+    <div class="inner reveal">
+      <div class="quote-icon"><i class="fas fa-quote-left"></i></div>
+      <p class="testimonial-text">AI enhances farmers' wealth by optimizing crop management, reducing costs, and increasing yields. Precise data analysis helps apply resources like water and fertilizers more efficiently. Early disease detection minimizes crop loss and avoids costly treatments — ultimately boosting farmers' financial well-being.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">R</div>
+        <div class="author-info">
+          <div class="stars">★★★★★</div>
+          <div class="name">Dr. Ramesh Patel</div>
+          <div class="role">Agricultural Scientist, ICAR</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section style="padding:0; overflow:hidden; position:relative; height:420px;">
+    <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=95&w=1920&auto=format&fit=crop" alt="Smart Farming AI" style="width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:brightness(0.60);">
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(5,30,15,0.72),rgba(10,60,30,0.55));display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:0 20px;">
+      <div class="reveal" style="opacity:0;transform:translateY(30px);transition:all 0.7s ease;">
+        <p style="font-size:13px;font-weight:700;color:#4ade80;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;">🤖 AI × 🌾 KRISHI</p>
+        <h2 style="font-size:clamp(28px,4vw,56px);font-weight:800;color:white;margin-bottom:18px;text-shadow:0 4px 20px rgba(0,0,0,0.5);line-height:1.12;">Jab AI Milti Hai Kheti Se,<br/>Badalta Hai Bharat Ka Kisan</h2>
+        <p style="font-size:17px;color:rgba(255,255,255,0.88);margin-bottom:36px;text-shadow:0 2px 8px rgba(0,0,0,0.4);max-width:600px;">Disease detection, weather alerts, finance tracking — sab kuch ek jagah. Krishi ab aur bhi aasaan.</p>
+        <a href="/register" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;padding:16px 40px;border-radius:50px;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 8px 30px rgba(34,197,94,0.5);transition:all 0.3s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'"><i class="fas fa-seedling"></i> Abhi Shuru Karo — Free Mein</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-logo">Krishi<span>AI</span></div>
+        <div class="footer-links">
+          <a href="/home">Home</a>
+          <a href="/finance">Finance</a>
+          <a href="/media">Media</a>
+          <a href="/weather">Weather</a>
+          <a href="/aimodal">Scan Image</a>
+        </div>
+
+      </div>
+      <div class="footer-bottom">© 2026 KrishiAI. Empowering Farmers with AI Technology. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ── CHATBOT WIDGET ── -->
+  <style>
+    #cb-toggle {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #2ecc71, #1a8a4a);
+      color: white; font-size: 24px;
+      box-shadow: 0 8px 30px rgba(46,204,113,0.5);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease; animation: cbPulse 2.5s infinite;
+    }
+    #cb-toggle:hover { transform: scale(1.1); animation: none; }
+    @keyframes cbPulse {
+      0%,100% { box-shadow: 0 8px 30px rgba(46,204,113,0.5); }
+      50% { box-shadow: 0 8px 40px rgba(46,204,113,0.8), 0 0 0 10px rgba(46,204,113,0.1); }
+    }
+    #cb-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #e74c3c; color: white; font-size: 11px; font-weight: 700;
+      width: 20px; height: 20px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      border: 2px solid white;
+    }
+    #cb-window {
+      position: fixed; bottom: 100px; right: 28px; z-index: 9998;
+      width: 370px; height: 540px;
+      background: white; border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; transform: translateY(20px) scale(0.95);
+      pointer-events: none; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #cb-window.cb-open {
+      opacity: 1; transform: translateY(0) scale(1); pointer-events: all;
+    }
+    .cb-header {
+      background: linear-gradient(135deg, #0d2b1a, #1a8a4a);
+      padding: 18px 20px; display: flex; align-items: center; gap: 12px;
+    }
+    .cb-header-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.15); display: flex; align-items: center;
+      justify-content: center; font-size: 18px; color: white;
+    }
+    .cb-header-info { flex: 1; }
+    .cb-header-info h4 { color: white; font-size: 15px; font-weight: 700; margin: 0; }
+    .cb-header-info span { color: rgba(255,255,255,0.7); font-size: 12px; display: flex; align-items: center; gap: 5px; }
+    .cb-online-dot { width: 7px; height: 7px; background: #2ecc71; border-radius: 50%; display: inline-block; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    .cb-header-btns { display: flex; gap: 8px; }
+    .cb-header-btns button {
+      background: rgba(255,255,255,0.15); border: none; color: white;
+      width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; transition: background 0.2s;
+    }
+    .cb-header-btns button:hover { background: rgba(255,255,255,0.25); }
+
+    .cb-chips {
+      padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px solid #f0f0f0; background: #fafffe;
+    }
+    .cb-chip {
+      background: rgba(46,204,113,0.1); color: #1a8a4a;
+      border: 1px solid rgba(46,204,113,0.25); border-radius: 20px;
+      padding: 5px 12px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; font-family: 'Poppins', sans-serif;
+      white-space: nowrap;
+    }
+    .cb-chip:hover { background: #2ecc71; color: white; border-color: #2ecc71; }
+
+    #cb-messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex;
+      flex-direction: column; gap: 12px; background: #f8fffe;
+    }
+    #cb-messages::-webkit-scrollbar { width: 4px; }
+    #cb-messages::-webkit-scrollbar-thumb { background: rgba(46,204,113,0.3); border-radius: 4px; }
+
+    .cb-msg { display: flex; align-items: flex-end; gap: 8px; }
+    .cb-msg.cb-user { flex-direction: row-reverse; }
+    .cb-avatar {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #2ecc71, #1a8a4a);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 13px;
+    }
+    .cb-bubble {
+      max-width: 78%; padding: 11px 15px; border-radius: 18px;
+      font-size: 13.5px; line-height: 1.6; font-family: 'Poppins', sans-serif;
+    }
+    .cb-bot .cb-bubble {
+      background: white; color: #1a1a1a;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+    .cb-user .cb-bubble {
+      background: linear-gradient(135deg, #2ecc71, #1a8a4a);
+      color: white; border-bottom-right-radius: 4px;
+    }
+    .cb-typing { display: flex; align-items: center; gap: 5px; padding: 14px 18px !important; }
+    .cb-typing span {
+      width: 8px; height: 8px; background: #aaa; border-radius: 50%;
+      animation: typingDot 1.2s infinite;
+    }
+    .cb-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .cb-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot { 0%,60%,100%{transform:translateY(0);opacity:0.4;} 30%{transform:translateY(-6px);opacity:1;} }
+
+    .cb-footer {
+      padding: 12px 14px; border-top: 1px solid #f0f0f0;
+      display: flex; gap: 8px; align-items: center; background: white;
+    }
+    #cb-input {
+      flex: 1; border: 2px solid #e8e8e8; border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; font-family: 'Poppins', sans-serif;
+      outline: none; transition: border 0.2s; resize: none;
+    }
+    #cb-input:focus { border-color: #2ecc71; }
+    #cb-send {
+      width: 40px; height: 40px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #2ecc71, #1a8a4a);
+      color: white; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    #cb-send:hover { transform: scale(1.08); }
+  </style>
+
+  <!-- Toggle Button -->
+  <button id="cb-toggle" title="KrishiAI Assistant">
+    <i class="fas fa-robot"></i>
+    <div id="cb-badge"></div>
+  </button>
+
+  <!-- Chat Window -->
+  <div id="cb-window">
+    <div class="cb-header">
+      <div class="cb-header-avatar"><i class="fas fa-robot"></i></div>
+      <div class="cb-header-info">
+        <h4>KrishiAI Assistant</h4>
+        <span><span class="cb-online-dot"></span> Online — Farming Expert</span>
+      </div>
+      <div class="cb-header-btns">
+        <button id="cb-clear" title="Clear chat"><i class="fas fa-trash"></i></button>
+        <button id="cb-close" title="Close"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div class="cb-chips">
+      <button class="cb-chip">🍅 Tomato Disease</button>
+      <button class="cb-chip">🌾 Wheat Rust</button>
+      <button class="cb-chip">🌤️ Weather Tips</button>
+      <button class="cb-chip">💰 Finance</button>
+      <button class="cb-chip">📸 Scan Crop</button>
+    </div>
+
+    <div id="cb-messages">
+      <div class="cb-msg cb-bot">
+        <div class="cb-avatar"><i class="fas fa-robot"></i></div>
+        <div class="cb-bubble">👋 Namaste! Main <strong>KrishiAI Assistant</strong> hoon!<br><br>Mujhse poochho:<br>🌿 Crop diseases & treatments<br>🌤️ Weather farming tips<br>💰 Finance guidance<br>📸 Image scan help<br><br>Neeche quick buttons use karo ya kuch bhi type karo! 😊</div>
+      </div>
+    </div>
+
+    <div class="cb-footer">
+      <input id="cb-input" type="text" placeholder="Kuch bhi poochho..." autocomplete="off"/>
+      <button id="cb-send"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script src="/static/chatbot.js"></script>
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // General scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // How It Works — staggered step cards
+    const stepsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.step-card').forEach((card, i) => {
+            setTimeout(() => card.classList.add('step-visible'), 150 + i * 160);
+          });
+          stepsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    const stepsGrid = document.querySelector('.steps-grid');
+    if (stepsGrid) stepsObserver.observe(stepsGrid);
+  </script>
+</body>
+</html>

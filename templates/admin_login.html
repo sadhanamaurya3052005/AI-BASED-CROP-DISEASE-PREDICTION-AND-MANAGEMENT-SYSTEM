@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Admin Login - KrishiAI</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --amber:#f59e0b; --dark-amber:#d97706; --deep:#1c1007; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Poppins',sans-serif; min-height:100vh;
+      background:linear-gradient(135deg,#1c1007 0%,#78350f 50%,#f59e0b 100%);
+      display:flex; align-items:center; justify-content:center;
+      position:relative; overflow:hidden;
+    }
+    .bg-shapes span { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); animation:float 8s ease-in-out infinite; }
+    .bg-shapes span:nth-child(1) { width:400px; height:400px; top:-100px; right:-100px; }
+    .bg-shapes span:nth-child(2) { width:250px; height:250px; bottom:50px; left:-80px; animation-delay:3s; }
+    .bg-shapes span:nth-child(3) { width:120px; height:120px; top:40%; left:20%; animation-delay:5s; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);} }
+
+    .card {
+      background:rgba(255,255,255,0.97); backdrop-filter:blur(20px);
+      border-radius:28px; padding:48px 44px;
+      width:100%; max-width:420px;
+      box-shadow:0 30px 80px rgba(0,0,0,0.3);
+      position:relative; z-index:1;
+      animation:slideUp 0.6s ease forwards;
+      border-top:4px solid var(--amber);
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
+
+    .admin-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:#fffbeb; color:var(--dark-amber);
+      border:1px solid #fde68a; border-radius:50px;
+      padding:6px 16px; font-size:12px; font-weight:600;
+      margin-bottom:20px;
+    }
+    .card h2 { font-size:26px; font-weight:800; color:var(--deep); margin-bottom:6px; }
+    .card .subtitle { font-size:14px; color:#888; margin-bottom:28px; }
+
+    .alert { padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+    .alert-error { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+
+    .input-group { margin-bottom:18px; }
+    .input-group label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:8px; }
+    .input-wrap { position:relative; }
+    .input-wrap i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#aaa; font-size:15px; }
+    .input-wrap input {
+      width:100%; padding:14px 16px 14px 44px;
+      border:2px solid #e8e8e8; border-radius:12px;
+      font-size:15px; font-family:'Poppins',sans-serif;
+      transition:all 0.25s; outline:none; color:#333;
+    }
+    .input-wrap input:focus { border-color:var(--amber); box-shadow:0 0 0 4px rgba(245,158,11,0.1); }
+
+    .login-btn {
+      width:100%; padding:15px; margin-top:8px;
+      background:linear-gradient(135deg,var(--amber),var(--dark-amber));
+      color:white; border:none; border-radius:12px;
+      font-size:16px; font-weight:700; font-family:'Poppins',sans-serif;
+      cursor:pointer; transition:all 0.3s;
+      box-shadow:0 6px 20px rgba(245,158,11,0.4);
+    }
+    .login-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(245,158,11,0.5); }
+
+    .back-link { display:block; text-align:center; margin-top:20px; font-size:14px; color:#888; text-decoration:none; }
+    .back-link span { color:#1a8a4a; font-weight:600; }
+    .back-link:hover span { text-decoration:underline; }
+
+    .security-note {
+      background:#fffbeb; border:1px solid #fde68a; border-radius:10px;
+      padding:12px 16px; margin-bottom:24px;
+      font-size:12px; color:#92400e; display:flex; align-items:center; gap:8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes"><span></span><span></span><span></span></div>
+
+  <div class="card">
+    <div class="admin-badge"><i class="fas fa-shield-alt"></i> Admin Portal</div>
+    <h2>Admin Login 🔐</h2>
+    <p class="subtitle">KrishiAI Administration Panel</p>
+
+    <div class="security-note">
+      <i class="fas fa-lock"></i>
+      Yeh restricted area hai. Sirf authorized admins hi access kar sakte hain.
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/login">
+      <div class="input-group">
+        <label>Admin Username</label>
+        <div class="input-wrap">
+          <i class="fas fa-user-shield"></i>
+          <input type="text" name="username" placeholder="Admin username" required autocomplete="off"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-key"></i>
+          <input type="password" name="password" placeholder="Admin password" required/>
+        </div>
+      </div>
+      <button type="submit" class="login-btn"><i class="fas fa-sign-in-alt" style="margin-right:8px;"></i>Access Dashboard</button>
+    </form>
+
+    <a href="/login" class="back-link">← Back to <span>Farmer Login</span></a>
+  </div>
+</body>
+</html>

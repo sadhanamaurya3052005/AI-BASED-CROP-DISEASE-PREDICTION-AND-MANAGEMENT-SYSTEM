@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Register - KrishiAI</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --green:#2ecc71; --dark-green:#1a8a4a; --deep:#0d2b1a; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Poppins',sans-serif; min-height:100vh;
+      background:linear-gradient(135deg,#0d2b1a 0%,#1a5c35 50%,#2ecc71 100%);
+      display:flex; align-items:center; justify-content:center;
+      padding:20px; position:relative; overflow:hidden;
+    }
+    .bg-shapes span { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); animation:float 8s ease-in-out infinite; }
+    .bg-shapes span:nth-child(1) { width:400px; height:400px; top:-100px; right:-100px; }
+    .bg-shapes span:nth-child(2) { width:250px; height:250px; bottom:50px; left:-80px; animation-delay:3s; }
+    .bg-shapes span:nth-child(3) { width:120px; height:120px; top:40%; left:20%; animation-delay:5s; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);} }
+
+    .card {
+      background:rgba(255,255,255,0.97); backdrop-filter:blur(20px);
+      border-radius:28px; padding:44px 44px;
+      width:100%; max-width:500px;
+      box-shadow:0 30px 80px rgba(0,0,0,0.25);
+      position:relative; z-index:1;
+      animation:slideUp 0.6s ease forwards;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
+
+    .card-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+    .card-logo img { height:36px; border-radius:8px; }
+    .card-logo span { font-size:20px; font-weight:700; color:var(--deep); }
+    .card-logo span b { color:var(--green); }
+
+    .card h2 { font-size:24px; font-weight:800; color:var(--deep); margin-bottom:4px; }
+    .card .subtitle { font-size:14px; color:#888; margin-bottom:28px; }
+
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .form-grid .full { grid-column:span 2; }
+
+    .input-group { display:flex; flex-direction:column; gap:7px; }
+    .input-group label { font-size:13px; font-weight:600; color:#444; }
+    .input-wrap { position:relative; }
+    .input-wrap i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#aaa; font-size:14px; }
+    .input-wrap input {
+      width:100%; padding:12px 14px 12px 40px;
+      border:2px solid #e8e8e8; border-radius:12px;
+      font-size:14px; font-family:'Poppins',sans-serif;
+      transition:all 0.25s; outline:none; color:#333;
+    }
+    .input-wrap input:focus { border-color:var(--green); box-shadow:0 0 0 4px rgba(46,204,113,0.1); }
+
+    .alert { padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+    .alert-error { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+    .alert-success { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+
+    .submit-btn {
+      width:100%; padding:14px; margin-top:20px;
+      background:linear-gradient(135deg,var(--green),var(--dark-green));
+      color:white; border:none; border-radius:12px;
+      font-size:15px; font-weight:700; font-family:'Poppins',sans-serif;
+      cursor:pointer; transition:all 0.3s;
+      box-shadow:0 6px 20px rgba(46,204,113,0.35);
+    }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(46,204,113,0.45); }
+
+    .login-text { text-align:center; margin-top:20px; font-size:14px; color:#888; }
+    .login-text a { color:var(--dark-green); font-weight:600; text-decoration:none; }
+    .login-text a:hover { text-decoration:underline; }
+
+    .strength-bar { height:4px; border-radius:4px; margin-top:6px; background:#e8e8e8; overflow:hidden; }
+    .strength-fill { height:100%; border-radius:4px; transition:all 0.3s; width:0%; }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes"><span></span><span></span><span></span></div>
+
+  <div class="card">
+    <div class="card-logo">
+      <img src="/static/aarablelogo.jpg" alt="KrishiAI"/>
+      <span>Krishi<b>AI</b></span>
+    </div>
+    <h2>Create Account 🌱</h2>
+    <p class="subtitle">Join thousands of farmers using KrishiAI</p>
+
+    {% if error %}
+    <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/register">
+      <div class="form-grid">
+        <div class="input-group full">
+          <label>Full Name *</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" name="name" placeholder="Aapka poora naam" required/>
+          </div>
+        </div>
+        <div class="input-group full">
+          <label>Email Address *</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" name="email" placeholder="you@example.com" required/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Phone Number</label>
+          <div class="input-wrap">
+            <i class="fas fa-phone"></i>
+            <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Location / Village</label>
+          <div class="input-wrap">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" name="location" placeholder="Aapka gaon / sheher"/>
+          </div>
+        </div>
+        <div class="input-group full">
+          <label>Password * <span style="color:#aaa;font-weight:400;">(min 6 characters)</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" id="pw" placeholder="Strong password banao" required oninput="checkStrength(this.value)"/>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn"><i class="fas fa-user-plus" style="margin-right:8px;"></i>Create Account</button>
+    </form>
+
+    <p class="login-text">Already have an account? <a href="/login">Sign in here</a></p>
+  </div>
+
+  <script>
+    function checkStrength(pw) {
+      const fill = document.getElementById('strength-fill');
+      let score = 0;
+      if (pw.length >= 6) score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      const colors = ['#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+      const widths = ['20%','40%','60%','80%','100%'];
+      fill.style.width = score > 0 ? widths[score-1] : '0%';
+      fill.style.background = score > 0 ? colors[score-1] : '';
+    }
+  </script>
+</body>
+</html>
